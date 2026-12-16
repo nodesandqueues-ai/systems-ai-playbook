@@ -1,0 +1,23 @@
+# Production Systems & AI Workflows Playbook (`@nodesandqueues.ai`)
+
+Companion code simulations, backend resilience scripts, and importable **n8n AI workflow `.json` templates** from the **Day 00 – Day 30** Reels series on Instagram ([@nodesandqueues.ai](https://instagram.com/nodesandqueues.ai)).
+
+- **Interactive Hub & Cheat Sheets:** [nodesandqueues-ai.pages.dev](https://nodesandqueues-ai.pages.dev)
+- **GitHub Org:** `github.com/nodesandqueues-ai/systems-ai-playbook`
+
+---
+
+## Repository Structure
+
+- `systems/` — Runnable Python simulations & benchmarks (Idempotency Keys, Rate Limiters, Redis Geo, Consistent Hashing, Circuit Breakers, Kafka Append Logs).
+- `workflows/` — Importable n8n workflow `.json` exports, Pydantic validation schemas, HITL approval patterns, and MCP server starters.
+
+## Episode Index (Days 00–30)
+
+| Day | Pillar | Topic | Folder / Asset | DM Keyword | Reel Link |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Day 00** | Systems | How Real Software & AI Systems Work (4-Layer Map) | [`systems/day-00-4-layer-map/`](./systems/day-00-4-layer-map/) | `START` | *Coming Soon* |
+
+---
+
+*Built for engineers & AI workflow builders who prefer real architectures over hype.*
