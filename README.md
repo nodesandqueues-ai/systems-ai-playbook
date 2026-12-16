@@ -16,7 +16,7 @@ Companion code simulations, backend resilience scripts, and importable **n8n AI 
 
 | Day | Pillar | Topic | Folder / Asset | DM Keyword | Reel Link |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Day 00** | Systems | How Real Software & AI Systems Work (4-Layer Map) | [`systems/day-00-4-layer-map/`](./systems/day-00-4-layer-map/) | `START` | *Coming Soon* |
+| **Day 00** | Systems | How Real Software & AI Systems Work (4-Layer Map) | [`systems/day-00-4-layer-map/`](./systems/day-00-4-layer-map/) | `START` | [Watch Reel ▶](https://www.instagram.com/p/DhAyqj9hc8j/) |
 
 ---
 
