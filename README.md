@@ -17,6 +17,7 @@ Companion code simulations, backend resilience scripts, and importable **n8n AI 
 | Day | Pillar | Topic | Folder / Asset | DM Keyword | Reel Link |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Day 00** | Systems | How Real Software & AI Systems Work (4-Layer Map) | [`systems/day-00-4-layer-map/`](./systems/day-00-4-layer-map/) | `START` | [Watch Reel ▶](https://www.instagram.com/p/DhAyqj9hc8j/) |
+| **Day 01** | Systems | Slow 4G, 3 Clicks, 1 Payment (Idempotency Keys + Redis Lock) | [`systems/day-01-idempotency/`](./systems/day-01-idempotency/) | `IDEM` | *Coming Soon* |
 
 ---
 
