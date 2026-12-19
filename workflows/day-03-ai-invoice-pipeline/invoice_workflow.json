@@ -1,0 +1,130 @@
+{
+  "name": "Day 03 — AI Invoice to CRM Pipeline (4 Production Nodes)",
+  "nodes": [
+    {
+      "id": "node-1-webhook",
+      "name": "01 Webhook (PDF Catch)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "invoice-pdf",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-2-extract",
+      "name": "02 AI Strict Schema Extractor",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1.4,
+      "position": [480, 300],
+      "parameters": {
+        "resource": "chat",
+        "operation": "message",
+        "model": "gpt-4o-mini",
+        "prompt": "Extract invoice fields matching schema.json ONLY: invoice_no (str), vendor (str), subtotal (float), tax (float), total (float), confidence (0..1).",
+        "simplify": true,
+        "options": {
+          "responseFormat": "json_object",
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "node-3-dedupe",
+      "name": "03 Duplicate Guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300],
+      "parameters": {
+        "jsCode": "const inv = $input.first().json;\nconst store = $getWorkflowStaticData('global');\nstore.seenInvoices = store.seenInvoices || {};\nif (store.seenInvoices[inv.invoice_no]) {\n  return [{ json: { ...inv, is_duplicate: true, status: 'DUPLICATE_DROPPED' } }];\n}\nstore.seenInvoices[inv.invoice_no] = new Date().toISOString();\nreturn [{ json: { ...inv, is_duplicate: false, status: 'UNIQUE' } }];"
+      }
+    },
+    {
+      "id": "node-3b-filter",
+      "name": "Is Unique?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [960, 300],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_duplicate }}",
+              "operation": "isFalse"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-4-conf-gate",
+      "name": "Confidence >= 0.85?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1180, 240],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.confidence }}",
+              "operation": "largerEqual",
+              "value2": 0.85
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-4a-crm",
+      "name": "CRM Upsert (Synced)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 160],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.your-crm.example/v1/invoices/upsert",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      }
+    },
+    {
+      "id": "node-4b-slack",
+      "name": "04 Slack HITL Approval",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1440, 340],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#invoice-approvals",
+        "text": "=Low confidence ({{ $json.confidence }}) on {{ $json.invoice_no }} from {{ $json.vendor }} — Total: {{ $json.total }}. Please approve before CRM sync."
+      }
+    },
+    {
+      "id": "node-resp",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1680, 240],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'accepted', invoice_no: $json.invoice_no || 'unknown' }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "01 Webhook (PDF Catch)": { "main": [[{ "node": "02 AI Strict Schema Extractor", "type": "main", "index": 0 }]] },
+    "02 AI Strict Schema Extractor": { "main": [[{ "node": "03 Duplicate Guard", "type": "main", "index": 0 }]] },
+    "03 Duplicate Guard": { "main": [[{ "node": "Is Unique?", "type": "main", "index": 0 }]] },
+    "Is Unique?": { "main": [[{ "node": "Confidence >= 0.85?", "type": "main", "index": 0 }], [{ "node": "Respond 200 OK", "type": "main", "index": 0 }]] },
+    "Confidence >= 0.85?": { "main": [[{ "node": "CRM Upsert (Synced)", "type": "main", "index": 0 }], [{ "node": "04 Slack HITL Approval", "type": "main", "index": 0 }]] },
+    "CRM Upsert (Synced)": { "main": [[{ "node": "Respond 200 OK", "type": "main", "index": 0 }]] },
+    "04 Slack HITL Approval": { "main": [[{ "node": "Respond 200 OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "source": "@nodesandqueues.ai", "episode": "day-03-ai-invoice-pipeline", "dm_keyword": "INVOICE" }
+}
